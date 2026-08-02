@@ -1,0 +1,19 @@
+{
+  "name": "icy-void-oled",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-theme.mjs",
+    "lint": "npm run check && web-ext lint --source-dir src",
+    "dev": "web-ext run --source-dir src",
+    "package": "npm run check && web-ext build --source-dir src --artifacts-dir web-ext-artifacts --overwrite-dest"
+  },
+  "overrides": {
+    "adm-zip": "^0.6.0",
+    "shell-quote": "^1.10.0"
+  },
+  "devDependencies": {
+    "web-ext": "10.5.0"
+  }
+}

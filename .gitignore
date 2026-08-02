@@ -1,0 +1,24 @@
+node_modules/
+web-ext-artifacts/
+*.log
+
+# Local-only project context and assistant state
+project-memory.md
+project-journal.md
+AGENTS.md
+AGENT.md
+CLAUDE.md
+GEMINI.md
+MEMORY.md
+.grok/
+.codex/
+.grok-scratch/
+.codex-scratch/
+*.grok-tmp
+*.codex-tmp
+
+# AMO credentials and local environment
+.env
+.env.*
+!.env.example
+.web-extension-id
