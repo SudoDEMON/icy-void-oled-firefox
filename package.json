@@ -11,7 +11,7 @@
   },
   "overrides": {
     "adm-zip": "^0.6.0",
-    "shell-quote": "^1.10.0"
+    "shell-quote": "^1.11.0"
   },
   "devDependencies": {
     "web-ext": "10.5.0"
