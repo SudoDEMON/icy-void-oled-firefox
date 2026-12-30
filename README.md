@@ -14,6 +14,7 @@ Static WebExtension themes cannot change Firefox's corner radii, shadows, or tab
 
 - **Ready-made square stylesheet**: `chrome/userChrome.css` — squares tabs (selected, inactive, hovered, pinned, grouped, vertical, and split-view), address bar and dropdown, search bar, toolbar/bookmark buttons, context menus, app menu, and arrow panels for Firefox / VOiDFOX 164+ (Nova), while preserving selected-tab outlines, keyboard focus rings, and audio/attention indicators.
 - **Offline settings page**: `customizer/index.html` — a self-contained static page that works directly from `file://` or any static host with no external requests. Preview settings on a mock browser window, adjust corner radii per surface (or leave any surface on Firefox default), toggle tab shadows, tab density, tab gap, accent color, and popup edges, and copy or download the generated `userChrome.css`.
+  - Hosted copies: <https://syntos.net/icy-void> and <https://sudodemon.github.io/icy-void-oled-firefox/customizer/> (GitHub Pages, served from `main`).
 
 Both `chrome/userChrome.css` and `customizer/index.html` are generated from the single source `scripts/chrome-css-generator.mjs` via `node scripts/sync-customizer.mjs`. None of these files are packaged into the AMO add-on ZIP, which is built strictly from `src/`.
 
