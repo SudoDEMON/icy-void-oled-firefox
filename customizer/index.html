@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iCY//VOiD (OLED) — Firefox Chrome Customizer</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #05080b;
+      --surface-alt: #080e14;
+      --edge: #0d4f73;
+      --edge-strong: #1793d1;
+      --accent: #1793d1;
+      --accent-bright: #66d9ff;
+      --text: #e6f6ff;
+      --text-muted: #8ec5e3;
+      --danger: #ff6b81;
+      --focus: #66d9ff;
+      --mono: ui-monospace, "Cascadia Mono", "Liberation Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+
+      /* Live preview variables (updated safely via JS style.setProperty) */
+      --pv-tab-radius: 0px;
+      --pv-urlbar-radius: 0px;
+      --pv-urlbar-inner-radius: 0px;
+      --pv-btn-radius: 0px;
+      --pv-menu-radius: 0px;
+      --pv-menu-item-radius: 0px;
+      --pv-tab-height: 32px;
+      --pv-tab-gap: 2px;
+      --pv-tab-shadow: none;
+      --pv-accent: #1793d1;
+      --pv-accent-text: #000000;
+      --pv-accent-hover: rgba(23, 147, 209, 0.18);
+      --pv-accent-active: rgba(23, 147, 209, 0.24);
+      --pv-popup-edge: #0d4f73;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a {
+      color: var(--accent-bright);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #000000;
+      padding: 8px 14px;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      left: 8px;
+      top: 8px;
+    }
+
+    .page {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header.hero {
+      border-bottom: 1px solid var(--edge);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--edge);
+      color: var(--accent-bright);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      background: var(--surface);
+    }
+
+    .notice {
+      margin: 12px 0 0;
+      padding: 10px 14px;
+      border: 1px solid var(--edge);
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .notice strong {
+      color: var(--accent-bright);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-family: var(--mono);
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .panel h3 {
+      margin: 14px 0 8px;
+      font-size: 0.9rem;
+      font-family: var(--mono);
+      color: var(--accent-bright);
+    }
+
+    /* Preset buttons */
+    .preset-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    button,
+    select,
+    input[type="text"],
+    input[type="color"] {
+      font: inherit;
+    }
+
+    .btn {
+      appearance: none;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--edge);
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn:hover {
+      background: rgba(23, 147, 209, 0.18);
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      background: rgba(23, 147, 209, 0.24);
+    }
+
+    .btn[aria-pressed="true"],
+    .btn.primary {
+      background: var(--accent);
+      color: #000000;
+      border-color: var(--accent);
+    }
+
+    .btn.primary:hover {
+      background: var(--accent-bright);
+      border-color: var(--accent-bright);
+      color: #000000;
+    }
+
+    .btn.subtle {
+      color: var(--text-muted);
+    }
+
+    /* Control blocks */
+    .control-section {
+      border-top: 1px solid var(--edge);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .control-row {
+      margin-bottom: 12px;
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .control-header label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .value-pill {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--accent-bright);
+      min-width: 72px;
+      text-align: right;
+    }
+
+    .range-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+    }
+
+    .check-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select,
+    input[type="text"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--edge);
+      padding: 6px 8px;
+      font-size: 0.88rem;
+    }
+
+    select {
+      width: 100%;
+    }
+
+    .accent-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    input[type="color"] {
+      width: 40px;
+      height: 34px;
+      padding: 2px;
+      border: 1px solid var(--edge);
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    input[type="color"]:disabled,
+    input[type="text"]:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .hex-input {
+      width: 108px;
+      font-family: var(--mono);
+    }
+
+    .controls-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--edge);
+    }
+
+    .controls-footer .btn {
+      flex: 1;
+    }
+
+    /* Right column: Preview + Output + Install */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* Mock browser preview */
+    .preview-shell {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .mock-window {
+      min-width: 560px;
+      background: #000000;
+      border: 1px solid var(--pv-popup-edge);
+      color: var(--pv-accent);
+      font-family: var(--sans);
+      position: relative;
+      padding-bottom: 12px;
+    }
+
+    .mock-tabbar {
+      display: flex;
+      align-items: center;
+      background: #000000;
+      padding: 6px 8px 4px;
+      gap: 6px;
+    }
+
+    .mock-tabs {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      gap: var(--pv-tab-gap);
+      min-width: 0;
+    }
+
+    .mock-tab {
+      height: var(--pv-tab-height);
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      border-radius: var(--pv-tab-radius);
+      border: 1px solid transparent;
+      color: var(--pv-accent);
+      background: transparent;
+      white-space: nowrap;
+      position: relative;
+      flex: 0 1 148px;
+      min-width: 0;
+    }
+
+    .mock-tab-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mock-tab.pinned {
+      flex: 0 0 auto;
+      width: var(--pv-tab-height);
+      justify-content: center;
+      padding: 0;
+    }
+
+    .mock-tab.selected {
+      background: #000000;
+      border-color: var(--pv-accent);
+      box-shadow: var(--pv-tab-shadow);
+    }
+
+    .mock-tab.hovered {
+      background: var(--pv-accent-hover);
+    }
+
+    .mock-tab .tab-close {
+      margin-left: auto;
+      width: 18px;
+      height: 18px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.72rem;
+      border-radius: max(0px, calc(var(--pv-tab-radius) - 3px));
+      color: var(--pv-accent);
+    }
+
+    .mock-tab .tab-close:hover {
+      background: var(--pv-accent-hover);
+    }
+
+    .mock-attention-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #66d9ff;
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .mock-audio {
+      font-size: 0.72rem;
+      color: #66d9ff;
+      flex-shrink: 0;
+    }
+
+    .mock-group-pill {
+      height: calc(var(--pv-tab-height) - 6px);
+      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #0d4f73;
+      color: #e6f6ff;
+      border-radius: var(--pv-tab-radius);
+      flex-shrink: 0;
+    }
+
+    .mock-split-wrap {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border: 1px dashed var(--pv-popup-edge);
+      border-radius: var(--pv-tab-radius);
+      flex-shrink: 0;
+    }
+
+    .mock-split-wrap .mock-tab {
+      flex: 0 0 auto;
+      height: calc(var(--pv-tab-height) - 4px);
+      padding: 0 7px;
+      font-size: 0.74rem;
+    }
+
+    .mock-win-controls {
+      display: flex;
+      gap: 4px;
+      margin-left: 4px;
+    }
+
+    .mock-icon-btn {
+      width: 28px;
+      height: 28px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: var(--pv-btn-radius);
+      color: var(--pv-accent);
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .mock-icon-btn.hovered {
+      background: var(--pv-accent-hover);
+    }
+
+    .mock-icon-btn.active {
+      background: var(--pv-accent-active);
+    }
+
+    .mock-icon-btn.attention {
+      color: #66d9ff;
+    }
+
+    .mock-navbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 6px;
+      background: #000000;
+    }
+
+    .mock-urlbar {
+      flex: 1;
+      height: 32px;
+      background: #000000;
+      border: 2px solid var(--pv-accent);
+      border-radius: var(--pv-urlbar-radius);
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+      gap: 6px;
+      font-size: 0.82rem;
+      min-width: 0;
+    }
+
+    .mock-url-chip {
+      padding: 2px 6px;
+      border-radius: var(--pv-urlbar-inner-radius);
+      background: var(--pv-accent-hover);
+      color: var(--pv-accent);
+      font-size: 0.74rem;
+      font-family: var(--mono);
+      flex-shrink: 0;
+    }
+
+    .mock-url-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--pv-accent);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    .mock-bookmarks {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px 8px;
+      border-bottom: 1px solid #09131a;
+      background: #000000;
+    }
+
+    .mock-bm {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: var(--pv-btn-radius);
+      color: var(--pv-accent);
+    }
+
+    .mock-bm.hovered {
+      background: var(--pv-accent-hover);
+    }
+
+    .mock-canvas {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(190px, 0.9fr);
+      gap: 14px;
+      padding: 12px 14px 4px;
+      background: #000000;
+      align-items: start;
+    }
+
+    .mock-dropdown {
+      background: #000000;
+      border: 1px solid var(--pv-popup-edge);
+      border-radius: var(--pv-urlbar-radius);
+      padding: 6px;
+    }
+
+    .mock-dropdown-title {
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      color: var(--text-muted);
+      padding: 2px 6px 4px;
+      text-transform: uppercase;
+    }
+
+    .mock-row {
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      border-radius: var(--pv-urlbar-radius);
+      color: var(--pv-accent);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mock-row.selected {
+      background: var(--pv-accent);
+      color: var(--pv-accent-text);
+      font-weight: 600;
+    }
+
+    .mock-menu {
+      background: #000000;
+      border: 1px solid var(--pv-popup-edge);
+      border-radius: var(--pv-menu-radius);
+      padding: 6px;
+    }
+
+    .mock-menu-item {
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      border-radius: var(--pv-menu-item-radius);
+      color: var(--pv-accent);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mock-menu-item.hovered {
+      background: var(--pv-accent);
+      color: var(--pv-accent-text);
+      font-weight: 600;
+    }
+
+    .mock-menu-sep {
+      height: 1px;
+      background: var(--pv-popup-edge);
+      margin: 4px 2px;
+      opacity: 0.7;
+    }
+
+    .preview-legend {
+      margin: 10px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Output CSS panel */
+    .output-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-line {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--accent-bright);
+      min-height: 1.3em;
+      margin: 0 0 8px;
+    }
+
+    .css-output {
+      width: 100%;
+      min-height: 270px;
+      background: #000000;
+      color: var(--text);
+      border: 1px solid var(--edge);
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      resize: vertical;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    /* Install instructions */
+    .install-steps {
+      margin: 8px 0 12px;
+      padding-left: 20px;
+      font-size: 0.92rem;
+    }
+
+    .install-steps li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: var(--mono);
+      background: #000000;
+      border: 1px solid var(--edge);
+      padding: 1px 5px;
+      color: var(--accent-bright);
+      font-size: 0.86em;
+    }
+
+    .warnings {
+      border: 1px solid var(--edge);
+      border-left: 3px solid var(--accent-bright);
+      background: #000000;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .warnings p {
+      margin: 0 0 6px;
+    }
+
+    .warnings p:last-child {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .page {
+        padding: 14px 10px 36px;
+      }
+
+      .preset-group {
+        grid-template-columns: 1fr;
+      }
+
+      .output-actions .btn {
+        flex: 1 1 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#controls">Skip to controls</a>
+  <div class="page">
+    <header class="hero">
+      <div class="brand-row">
+        <h1>iCY//VOiD (OLED) // Chrome Customizer</h1>
+        <span class="badge">Offline &bull; Firefox / VOiDFOX 164+</span>
+      </div>
+      <p class="notice">
+        <strong>How this works:</strong> A web page or static Firefox theme cannot change Firefox's tab, address bar, button, or menu shapes directly.
+        Adjust the controls below to preview your layout on the mock browser window, then <strong>Copy</strong> or <strong>Download</strong> the generated <code>userChrome.css</code> into your Firefox profile.
+      </p>
+    </header>
+
+    <main class="workspace">
+      <section id="controls" class="panel" aria-labelledby="controls-heading">
+        <h2 id="controls-heading">Shape &amp; Chrome Settings</h2>
+
+        <div class="preset-group" role="group" aria-label="Corner shape presets">
+          <button type="button" class="btn" id="preset-square" data-preset="square" aria-pressed="true">Square</button>
+          <button type="button" class="btn" id="preset-rounded" data-preset="slightlyRounded" aria-pressed="false">Slightly rounded</button>
+          <button type="button" class="btn" id="preset-default" data-preset="firefoxDefault" aria-pressed="false">Firefox default</button>
+        </div>
+
+        <div class="control-section">
+          <h3>Corner Radius</h3>
+
+          <div class="control-row">
+            <div class="control-header">
+              <label for="tab-radius">Tabs</label>
+              <span class="value-pill" id="tab-radius-val">0px</span>
+            </div>
+            <div class="range-line">
+              <input type="range" id="tab-radius" min="0" max="24" step="1" value="0">
+              <label class="check-inline">
+                <input type="checkbox" id="tab-radius-default">
+                Firefox default
+              </label>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <label for="urlbar-radius">Address bar &amp; search</label>
+              <span class="value-pill" id="urlbar-radius-val">0px</span>
+            </div>
+            <div class="range-line">
+              <input type="range" id="urlbar-radius" min="0" max="24" step="1" value="0">
+              <label class="check-inline">
+                <input type="checkbox" id="urlbar-radius-default">
+                Firefox default
+              </label>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <label for="button-radius">Toolbar &amp; bookmark buttons</label>
+              <span class="value-pill" id="button-radius-val">0px</span>
+            </div>
+            <div class="range-line">
+              <input type="range" id="button-radius" min="0" max="24" step="1" value="0">
+              <label class="check-inline">
+                <input type="checkbox" id="button-radius-default">
+                Firefox default
+              </label>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <label for="menu-radius">Menus &amp; panels</label>
+              <span class="value-pill" id="menu-radius-val">0px</span>
+            </div>
+            <div class="range-line">
+              <input type="range" id="menu-radius" min="0" max="24" step="1" value="0">
+              <label class="check-inline">
+                <input type="checkbox" id="menu-radius-default">
+                Firefox default
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h3>Tabs &amp; Surfaces</h3>
+
+          <div class="check-row">
+            <label for="tab-shadow">
+              <input type="checkbox" id="tab-shadow">
+              Selected tab shadow
+            </label>
+            <span class="value-pill" id="tab-shadow-val">Off</span>
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <label for="tab-density">Tab height / density</label>
+              <span class="value-pill" id="tab-density-val">Default</span>
+            </div>
+            <select id="tab-density">
+              <option value="default">Firefox default (no override)</option>
+              <option value="compact">Compact (28px)</option>
+              <option value="normal">Standard (32px)</option>
+              <option value="comfortable">Comfortable (36px)</option>
+              <option value="tall">Tall (40px)</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <div class="control-header">
+              <label for="tab-gap">Gap between tabs</label>
+              <span class="value-pill" id="tab-gap-val">2px</span>
+            </div>
+            <div class="range-line">
+              <input type="range" id="tab-gap" min="0" max="12" step="2" value="2">
+              <label class="check-inline">
+                <input type="checkbox" id="tab-gap-default">
+                Firefox default
+              </label>
+            </div>
+          </div>
+
+          <div class="check-row">
+            <label for="popup-edge">
+              <input type="checkbox" id="popup-edge" checked>
+              Subtle popup &amp; menu edge
+            </label>
+            <span class="value-pill" id="popup-edge-val">On</span>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h3>Accent Color</h3>
+          <div class="check-row">
+            <label for="accent-theme-default">
+              <input type="checkbox" id="accent-theme-default" checked>
+              Use theme default (#1793d1)
+            </label>
+          </div>
+          <div class="accent-inputs">
+            <label for="accent-picker" class="skip-link">Accent color picker</label>
+            <input type="color" id="accent-picker" value="#1793d1" aria-label="Accent color picker" disabled>
+            <label for="accent-hex" class="skip-link">Accent hex color</label>
+            <input type="text" id="accent-hex" class="hex-input" value="#1793d1" maxlength="7" aria-label="Accent hex color" disabled>
+          </div>
+        </div>
+
+        <div class="controls-footer">
+          <button type="button" class="btn subtle" id="reset-btn">Reset to square default</button>
+        </div>
+      </section>
+
+      <div class="right-col">
+        <section class="panel" aria-labelledby="preview-heading">
+          <h2 id="preview-heading">Mock Browser Window Preview</h2>
+          <div class="preview-shell">
+            <div class="mock-window" role="img" aria-label="Live preview of Firefox tabs, address bar, toolbar buttons, URL dropdown, and menu with current settings">
+              <div class="mock-tabbar">
+                <div class="mock-tabs">
+                  <div class="mock-tab pinned" title="Pinned tab with attention dot">
+                    <span>*</span>
+                    <span class="mock-attention-dot" aria-hidden="true"></span>
+                  </div>
+                  <div class="mock-tab selected">
+                    <span class="mock-tab-label">VOiDFOX — Selected</span>
+                    <span class="mock-audio" title="Audio playing">&#9834;</span>
+                    <span class="tab-close" aria-hidden="true">&times;</span>
+                  </div>
+                  <div class="mock-tab hovered">
+                    <span class="mock-tab-label">Hovered Tab</span>
+                    <span class="tab-close" aria-hidden="true">&times;</span>
+                  </div>
+                  <span class="mock-group-pill">Docs</span>
+                  <div class="mock-split-wrap" title="Split view tabs">
+                    <div class="mock-tab">Split A</div>
+                    <div class="mock-tab">Split B</div>
+                  </div>
+                </div>
+                <span class="mock-icon-btn hovered" aria-hidden="true">+</span>
+                <div class="mock-win-controls" aria-hidden="true">
+                  <span class="mock-icon-btn">&minus;</span>
+                  <span class="mock-icon-btn">&#9633;</span>
+                  <span class="mock-icon-btn">&times;</span>
+                </div>
+              </div>
+
+              <div class="mock-navbar">
+                <span class="mock-icon-btn" aria-hidden="true">&larr;</span>
+                <span class="mock-icon-btn hovered" aria-hidden="true">&rarr;</span>
+                <span class="mock-icon-btn active" aria-hidden="true">&#8635;</span>
+                <div class="mock-urlbar">
+                  <span class="mock-url-chip">HTTPS</span>
+                  <span class="mock-url-text">about:support</span>
+                </div>
+                <span class="mock-icon-btn attention" title="Attention icon" aria-hidden="true">&#9733;</span>
+                <span class="mock-icon-btn hovered" aria-hidden="true">&#9776;</span>
+              </div>
+
+              <div class="mock-bookmarks">
+                <span class="mock-bm">Bookmarks</span>
+                <span class="mock-bm hovered">Forgejo</span>
+                <span class="mock-bm">Docs</span>
+                <span class="mock-bm">About</span>
+              </div>
+
+              <div class="mock-canvas">
+                <div class="mock-dropdown">
+                  <div class="mock-dropdown-title">Address Bar Dropdown</div>
+                  <div class="mock-row selected">
+                    <span>VOiDFOX Release Notes</span>
+                    <span>Switch to Tab</span>
+                  </div>
+                  <div class="mock-row">
+                    <span>about:config — stylesheets</span>
+                    <span>Bookmark</span>
+                  </div>
+                  <div class="mock-row">
+                    <span>Search with default engine</span>
+                    <span>Search</span>
+                  </div>
+                </div>
+
+                <div class="mock-menu">
+                  <div class="mock-menu-item hovered">
+                    <span>New Tab</span>
+                    <span>Ctrl+T</span>
+                  </div>
+                  <div class="mock-menu-item">
+                    <span>Pin Tab</span>
+                    <span></span>
+                  </div>
+                  <div class="mock-menu-sep"></div>
+                  <div class="mock-menu-item">
+                    <span>Settings</span>
+                    <span></span>
+                  </div>
+                  <div class="mock-menu-item">
+                    <span>Add-ons and Themes</span>
+                    <span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="preview-legend">
+            Preview shows pinned (attention dot), selected (outline + audio), hovered, grouped, and split-view tabs, focused address bar &amp; dropdown, toolbar/bookmark buttons, and menus.
+          </p>
+        </section>
+
+        <section class="panel" aria-labelledby="output-heading">
+          <h2 id="output-heading">Generated userChrome.css</h2>
+          <div class="output-actions">
+            <button type="button" class="btn primary" id="copy-css-btn">Copy CSS</button>
+            <button type="button" class="btn" id="download-css-btn">Download userChrome.css</button>
+            <button type="button" class="btn" id="copy-link-btn">Copy share link</button>
+          </div>
+          <p class="status-line" id="status-line" role="status" aria-live="polite"></p>
+          <label for="css-output" class="skip-link">Generated userChrome.css source</label>
+          <textarea id="css-output" class="css-output" readonly spellcheck="false"></textarea>
+        </section>
+
+        <section class="panel" aria-labelledby="install-heading">
+          <h2 id="install-heading">Install in Firefox / VOiDFOX</h2>
+          <ol class="install-steps">
+            <li>Open <code>about:support</code> in Firefox, find <strong>Profile Directory</strong> (or <strong>Profile Folder</strong>), and click <strong>Open Directory</strong>.</li>
+            <li>Create a folder named <code>chrome</code> inside your profile directory if it does not already exist, and save the generated CSS as <code>chrome/userChrome.css</code>.</li>
+            <li>Open <code>about:config</code>, search for <code>toolkit.legacyUserProfileCustomizations.stylesheets</code>, and set it to <code>true</code>.</li>
+            <li>Restart Firefox to apply the stylesheet.</li>
+          </ol>
+          <div class="warnings">
+            <p><strong>Merge if you already have a <code>userChrome.css</code>:</strong> Paste the generated block into your existing file instead of overwriting it, and keep any <code>@import</code> or <code>@namespace</code> rules at the top of the file.</p>
+            <p><strong>Heads-up on updates:</strong> Firefox does not treat <code>userChrome.css</code> as a stable API; future Firefox updates can rename chrome variables or selectors and require regenerating this CSS.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script id="icy-void-generator">
+// === BEGIN GENERATED: scripts/chrome-css-generator.mjs ===
+window.IcyVoidChromeGenerator = (() => {
+"use strict";
+/*
+ * Single-source userChrome.css generator for iCY//VOiD (OLED).
+ * Targeted at VOiDFOX / Firefox 164.0a1 (with browser.nova.enabled = true).
+ *
+ * Pure zero-dependency JavaScript so the exact same code runs in Node
+ * (generating chrome/userChrome.css and tests) and embedded inside
+ * customizer/index.html for offline file:// usage.
+ */
+
+const MARKER_START = "/* === BEGIN iCY//VOiD (OLED) CHROME CUSTOMIZER === */";
+const MARKER_END = "/* === END iCY//VOiD (OLED) CHROME CUSTOMIZER === */";
+
+const THEME_ACCENT = "#1793d1";
+const THEME_POPUP_EDGE = "#0d4f73";
+
+const TAB_DENSITY_PX = Object.freeze({
+  default: null,
+  compact: 28,
+  normal: 32,
+  comfortable: 36,
+  tall: 40
+});
+
+const PRESETS = Object.freeze({
+  square: Object.freeze({
+    tabRadius: 0,
+    urlbarRadius: 0,
+    buttonRadius: 0,
+    menuRadius: 0,
+    tabShadow: false,
+    tabDensity: "default",
+    tabGap: 2,
+    accentMode: "theme",
+    accentColor: THEME_ACCENT,
+    popupEdge: true
+  }),
+  slightlyRounded: Object.freeze({
+    tabRadius: 4,
+    urlbarRadius: 4,
+    buttonRadius: 4,
+    menuRadius: 6,
+    tabShadow: false,
+    tabDensity: "default",
+    tabGap: 4,
+    accentMode: "theme",
+    accentColor: THEME_ACCENT,
+    popupEdge: true
+  }),
+  firefoxDefault: Object.freeze({
+    tabRadius: "default",
+    urlbarRadius: "default",
+    buttonRadius: "default",
+    menuRadius: "default",
+    tabShadow: false,
+    tabDensity: "default",
+    tabGap: "default",
+    accentMode: "theme",
+    accentColor: THEME_ACCENT,
+    popupEdge: true
+  })
+});
+
+const DEFAULT_SETTINGS = PRESETS.square;
+
+const HEX_COLOR_RE = /^#[0-9a-f]{6}$/;
+
+function clampInt(value, min, max, fallback) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return Math.min(max, Math.max(min, Math.round(value)));
+  }
+  if (typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value.trim())) {
+    const num = Number(value.trim());
+    if (Number.isFinite(num)) {
+      return Math.min(max, Math.max(min, Math.round(num)));
+    }
+  }
+  return fallback;
+}
+
+function sanitizeRadius(value, fallback) {
+  if (value === "default" || value === null) {
+    return "default";
+  }
+  return clampInt(value, 0, 24, fallback);
+}
+
+function sanitizeGap(value, fallback) {
+  if (value === "default" || value === null) {
+    return "default";
+  }
+  return clampInt(value, 0, 12, fallback);
+}
+
+function sanitizeBool(value, fallback) {
+  if (typeof value === "boolean") {
+    return value;
+  }
+  if (value === "1" || value === "true" || value === "on") {
+    return true;
+  }
+  if (value === "0" || value === "false" || value === "off") {
+    return false;
+  }
+  return fallback;
+}
+
+function sanitizeHexColor(value, fallback) {
+  if (typeof value !== "string") {
+    return fallback;
+  }
+  const normalized = value.trim().toLowerCase();
+  const withHash = normalized.startsWith("#") ? normalized : `#${normalized}`;
+  return HEX_COLOR_RE.test(withHash) ? withHash : fallback;
+}
+
+function sanitizeDensity(value, fallback) {
+  if (typeof value === "string" && Object.prototype.hasOwnProperty.call(TAB_DENSITY_PX, value)) {
+    return value;
+  }
+  return fallback;
+}
+
+function hexToRgb(hex) {
+  return {
+    r: Number.parseInt(hex.slice(1, 3), 16),
+    g: Number.parseInt(hex.slice(3, 5), 16),
+    b: Number.parseInt(hex.slice(5, 7), 16)
+  };
+}
+
+function rgbToHex(r, g, b) {
+  const toByte = (n) => Math.min(255, Math.max(0, Math.round(n))).toString(16).padStart(2, "0");
+  return `#${toByte(r)}${toByte(g)}${toByte(b)}`;
+}
+
+function relativeLuminance(rgb) {
+  const toLinear = (c) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * toLinear(rgb.r) + 0.7152 * toLinear(rgb.g) + 0.0722 * toLinear(rgb.b);
+}
+
+function derivePopupEdgeColor(accentHex) {
+  const safeHex = sanitizeHexColor(accentHex, THEME_ACCENT);
+  if (safeHex === THEME_ACCENT) {
+    return THEME_POPUP_EDGE;
+  }
+  const { r, g, b } = hexToRgb(safeHex);
+  return rgbToHex(r * 0.45, g * 0.45, b * 0.45);
+}
+
+function sanitizeSettings(raw) {
+  const input = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const accentColor = sanitizeHexColor(input.accentColor, DEFAULT_SETTINGS.accentColor);
+  let accentMode = input.accentMode === "custom" ? "custom" : "theme";
+  if (input.accentMode === undefined && typeof input.accentColor === "string") {
+    const parsed = sanitizeHexColor(input.accentColor, "");
+    if (parsed && parsed !== THEME_ACCENT) {
+      accentMode = "custom";
+    }
+  }
+  return {
+    tabRadius: sanitizeRadius(input.tabRadius, DEFAULT_SETTINGS.tabRadius),
+    urlbarRadius: sanitizeRadius(input.urlbarRadius, DEFAULT_SETTINGS.urlbarRadius),
+    buttonRadius: sanitizeRadius(input.buttonRadius, DEFAULT_SETTINGS.buttonRadius),
+    menuRadius: sanitizeRadius(input.menuRadius, DEFAULT_SETTINGS.menuRadius),
+    tabShadow: sanitizeBool(input.tabShadow, DEFAULT_SETTINGS.tabShadow),
+    tabDensity: sanitizeDensity(input.tabDensity, DEFAULT_SETTINGS.tabDensity),
+    tabGap: sanitizeGap(input.tabGap, DEFAULT_SETTINGS.tabGap),
+    accentMode,
+    accentColor,
+    popupEdge: sanitizeBool(input.popupEdge, DEFAULT_SETTINGS.popupEdge)
+  };
+}
+
+function encodeSettingsToFragment(settings) {
+  const s = sanitizeSettings(settings);
+  const params = new URLSearchParams();
+  params.set("tab", String(s.tabRadius));
+  params.set("urlbar", String(s.urlbarRadius));
+  params.set("btn", String(s.buttonRadius));
+  params.set("menu", String(s.menuRadius));
+  params.set("shadow", s.tabShadow ? "1" : "0");
+  params.set("density", s.tabDensity);
+  params.set("gap", String(s.tabGap));
+  params.set("accentMode", s.accentMode);
+  params.set("accent", s.accentColor.slice(1));
+  params.set("edge", s.popupEdge ? "1" : "0");
+  return `#${params.toString()}`;
+}
+
+function decodeSettingsFromFragment(fragment) {
+  if (typeof fragment !== "string") {
+    return sanitizeSettings(DEFAULT_SETTINGS);
+  }
+  const stripped = fragment.startsWith("#") ? fragment.slice(1) : fragment;
+  if (!stripped || stripped.length > 512) {
+    return sanitizeSettings(DEFAULT_SETTINGS);
+  }
+  const params = new URLSearchParams(stripped);
+  const raw = Object.create(null);
+
+  if (params.has("tab")) raw.tabRadius = params.get("tab");
+  if (params.has("urlbar")) raw.urlbarRadius = params.get("urlbar");
+  if (params.has("btn")) raw.buttonRadius = params.get("btn");
+  if (params.has("menu")) raw.menuRadius = params.get("menu");
+  if (params.has("shadow")) raw.tabShadow = params.get("shadow");
+  if (params.has("density")) raw.tabDensity = params.get("density");
+  if (params.has("gap")) raw.tabGap = params.get("gap");
+  if (params.has("accentMode")) raw.accentMode = params.get("accentMode");
+  if (params.has("accent")) raw.accentColor = params.get("accent");
+  if (params.has("edge")) raw.popupEdge = params.get("edge");
+
+  return sanitizeSettings(raw);
+}
+
+function formatPx(n) {
+  return n === 0 ? "0px" : `${n}px`;
+}
+
+function generateUserChromeCss(rawSettings = DEFAULT_SETTINGS) {
+  const s = sanitizeSettings(rawSettings);
+  const sections = [];
+
+  sections.push(
+    [
+      MARKER_START,
+      "/* Generated for iCY//VOiD (OLED) — Firefox / VOiDFOX 164.0a1 (Nova). */",
+      "/* Scope: Firefox chrome only (does not alter web page content). */"
+    ].join("\n")
+  );
+
+  // 1. Tabs radius
+  if (s.tabRadius !== "default") {
+    const r = formatPx(s.tabRadius);
+    const closeR = formatPx(Math.max(0, s.tabRadius - 3));
+    sections.push(
+      [
+        `/* Tabs: selected, inactive, hovered, pinned, grouped, vertical, and split-view (${r}) */`,
+        "#tabbrowser-tabs {",
+        `  --tab-border-radius: ${r} !important;`,
+        `  --arrowscrollbox-scrollicon-border-radius: ${r} !important;`,
+        "}",
+        "",
+        "#tabbrowser-tabs .tab-background,",
+        "#tabbrowser-tabs tab-split-view-wrapper,",
+        "#tabbrowser-tabs .tab-group-label,",
+        "#tabbrowser-tabs .tab-group-label-hover-highlight {",
+        `  border-radius: ${r} !important;`,
+        `  border-end-start-radius: ${r} !important;`,
+        "}",
+        "",
+        "#tabbrowser-tabs .tab-close-button {",
+        `  border-radius: ${closeR} !important;`,
+        "}"
+      ].join("\n")
+    );
+  }
+
+  // 2. Tab shadow
+  if (!s.tabShadow) {
+    sections.push(
+      [
+        "/* Tab shadow: off (flat tab surface; preserves selection outline, focus, audio & attention) */",
+        "#tabbrowser-tabs {",
+        "  --tab-box-shadow-selected: none !important;",
+        "}",
+        "",
+        "#tabbrowser-tabs .tab-background:is([selected], [multiselected]) {",
+        "  box-shadow: none !important;",
+        "}"
+      ].join("\n")
+    );
+  } else {
+    sections.push(
+      [
+        "/* Tab shadow: on */",
+        "#tabbrowser-tabs {",
+        "  --tab-box-shadow-selected: 0 2px 8px rgba(0, 0, 0, 0.75), 0 0 0 1px color-mix(in srgb, var(--tab-border-color-selected, currentColor) 45%, transparent) !important;",
+        "}",
+        "",
+        "#tabbrowser-tabs .tabbrowser-tab {",
+        "  overflow-clip-margin: max(4px, var(--tab-margin-overflow-clip)) !important;",
+        "}"
+      ].join("\n")
+    );
+  }
+
+  // 3. Tab height / density
+  const heightPx = TAB_DENSITY_PX[s.tabDensity];
+  if (heightPx !== null) {
+    sections.push(
+      [
+        `/* Tab height / density: ${s.tabDensity} (${heightPx}px) */`,
+        ":root {",
+        `  --tab-min-height: ${heightPx}px !important;`,
+        "}"
+      ].join("\n")
+    );
+  }
+
+  // 4. Gap between tabs
+  if (s.tabGap !== "default") {
+    const half = s.tabGap / 2;
+    const halfCss = half === 0 ? "0px" : `${half}px`;
+    sections.push(
+      [
+        `/* Gap between tabs: ${s.tabGap}px (horizontal and vertical) */`,
+        '#tabbrowser-tabs[orient="horizontal"] {',
+        `  --tab-margin-overflow-clip: ${halfCss} !important;`,
+        "}",
+        "",
+        '#tabbrowser-tabs[orient="vertical"] {',
+        `  --tab-margin-block: ${halfCss} !important;`,
+        "}"
+      ].join("\n")
+    );
+  }
+
+  // 5. Address bar, URL dropdown, and search bar
+  if (s.urlbarRadius !== "default") {
+    const r = formatPx(s.urlbarRadius);
+    const innerR = formatPx(Math.max(0, s.urlbarRadius - 2));
+    sections.push(
+      [
+        `/* Address bar, URL dropdown, and search bar (${r}) */`,
+        "#urlbar,",
+        "#searchbar,",
+        "#searchbar-new,",
+        ".urlbar,",
+        ".urlbarView {",
+        `  --urlbar-border-radius: ${r} !important;`,
+        `  --urlbarview-border-radius: ${r} !important;`,
+        `  --urlbar-background-border-radius: ${r} !important;`,
+        `  --urlbar-background-border-top-radius-open: ${r} !important;`,
+        `  --urlbar-inner-border-radius: ${innerR} !important;`,
+        `  --urlbarview-row-border-radius: ${r} !important;`,
+        `  --urlbarview-rich-search-suggestion-icon-border-radius: ${innerR} !important;`,
+        "}"
+      ].join("\n")
+    );
+  }
+
+  // 6. Toolbar, bookmark, sidebar, and window control buttons
+  if (s.buttonRadius !== "default") {
+    const r = formatPx(s.buttonRadius);
+    sections.push(
+      [
+        `/* Toolbar, bookmark, and window buttons (${r}) */`,
+        "#nav-bar,",
+        "#PersonalToolbar,",
+        "#TabsToolbar > toolbarbutton,",
+        "#TabsToolbar .toolbarbutton-1,",
+        "#sidebar-main toolbarbutton,",
+        ".titlebar-buttonbox {",
+        `  --toolbarbutton-border-radius: ${r} !important;`,
+        `  --button-border-radius: ${r} !important;`,
+        "}",
+        "",
+        ".titlebar-button > .toolbarbutton-icon {",
+        `  border-radius: ${r} !important;`,
+        "}"
+      ].join("\n")
+    );
+  }
+
+  // 7. Context menus, app menu, arrow panels, and bookmark popups
+  if (s.menuRadius !== "default") {
+    const r = formatPx(s.menuRadius);
+    const itemR = formatPx(Math.max(0, s.menuRadius - 2));
+    sections.push(
+      [
+        `/* Context menus, app menu, arrow panels, and bookmark popups (${r}) */`,
+        "menupopup,",
+        "panel,",
+        ".toolbar-menupopup,",
+        ".toolbar-menupopup menupopup {",
+        `  --popup-border-radius: ${r} !important;`,
+        `  --panel-border-radius: ${r} !important;`,
+        `  --panel-list-border-radius: ${r} !important;`,
+        `  --panel-menuitem-border-radius: ${itemR} !important;`,
+        `  --menuitem-border-radius: ${itemR} !important;`,
+        `  --autocomplete-row-border-radius: ${itemR} !important;`,
+        "}"
+      ].join("\n")
+    );
+  }
+
+  // 8. Custom accent color (only emitted when overriding theme default)
+  if (s.accentMode === "custom") {
+    const rgb = hexToRgb(s.accentColor);
+    const contrastText = relativeLuminance(rgb) > 0.179 ? "#000000" : "#ffffff";
+    sections.push(
+      [
+        `/* Custom accent color (${s.accentColor}) */`,
+        ":root[lwtheme] {",
+        `  --lwt-tab-line-color: ${s.accentColor} !important;`,
+        `  --tab-border-color-selected: ${s.accentColor} !important;`,
+        `  --tab-icon-fill-loading: ${s.accentColor} !important;`,
+        `  --toolbar-field-border-color-focus: ${s.accentColor} !important;`,
+        `  --focus-outline-color: ${s.accentColor} !important;`,
+        `  --toolbar-text-color: ${s.accentColor} !important;`,
+        `  --lwt-text-color: ${s.accentColor} !important;`,
+        `  --toolbar-field-text-color: ${s.accentColor} !important;`,
+        `  --toolbar-field-text-color-focus: ${s.accentColor} !important;`,
+        `  --toolbarbutton-icon-fill: ${s.accentColor} !important;`,
+        `  --urlbarview-background-color-selected: ${s.accentColor} !important;`,
+        `  --urlbarview-text-color-selected: ${contrastText} !important;`,
+        `  --toolbarbutton-background-color-hover: rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.18) !important;`,
+        `  --toolbarbutton-background-color-active: rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.24) !important;`,
+        "}"
+      ].join("\n")
+    );
+  }
+
+  // 9. Popup edge
+  const edgeHex =
+    s.accentMode === "custom" ? derivePopupEdgeColor(s.accentColor) : THEME_POPUP_EDGE;
+  if (s.popupEdge) {
+    sections.push(
+      [
+        `/* Popup edge: subtle low-luminance border (${edgeHex}) */`,
+        "menupopup,",
+        "panel,",
+        ".toolbar-menupopup,",
+        ".toolbar-menupopup menupopup {",
+        `  --panel-border-color: ${edgeHex} !important;`,
+        "}",
+        "",
+        "#urlbar,",
+        "#searchbar,",
+        "#searchbar-new,",
+        ".urlbar {",
+        `  --urlbar-background-border-open: 1px solid ${edgeHex} !important;`,
+        "}"
+      ].join("\n")
+    );
+  } else {
+    sections.push(
+      [
+        "/* Popup edge: off */",
+        "menupopup,",
+        "panel,",
+        ".toolbar-menupopup,",
+        ".toolbar-menupopup menupopup {",
+        "  --panel-border-color: #000000 !important;",
+        "}",
+        "",
+        "#urlbar,",
+        "#searchbar,",
+        "#searchbar-new,",
+        ".urlbar {",
+        "  --urlbar-background-border-open: 1px solid transparent !important;",
+        "}"
+      ].join("\n")
+    );
+  }
+
+  sections.push(MARKER_END);
+  return `${sections.join("\n\n")}\n`;
+}
+return Object.freeze({ MARKER_START, MARKER_END, THEME_ACCENT, THEME_POPUP_EDGE, TAB_DENSITY_PX, PRESETS, DEFAULT_SETTINGS, derivePopupEdgeColor, sanitizeSettings, encodeSettingsToFragment, decodeSettingsFromFragment, generateUserChromeCss });
+})();
+// === END GENERATED: scripts/chrome-css-generator.mjs ===
+  </script>
+
+  <script id="icy-void-app">
+    (() => {
+      "use strict";
+
+      const gen = window.IcyVoidChromeGenerator;
+      const STORAGE_KEY = "icy-void-oled.customizer.v1";
+      const NOVA_DEFAULT_PREVIEW_RADIUS = Object.freeze({
+        tab: 24,
+        urlbar: 24,
+        button: 24,
+        menu: 24
+      });
+
+      const el = {
+        presetButtons: Array.from(document.querySelectorAll("[data-preset]")),
+        tabRadius: document.getElementById("tab-radius"),
+        tabRadiusVal: document.getElementById("tab-radius-val"),
+        tabRadiusDefault: document.getElementById("tab-radius-default"),
+        urlbarRadius: document.getElementById("urlbar-radius"),
+        urlbarRadiusVal: document.getElementById("urlbar-radius-val"),
+        urlbarRadiusDefault: document.getElementById("urlbar-radius-default"),
+        buttonRadius: document.getElementById("button-radius"),
+        buttonRadiusVal: document.getElementById("button-radius-val"),
+        buttonRadiusDefault: document.getElementById("button-radius-default"),
+        menuRadius: document.getElementById("menu-radius"),
+        menuRadiusVal: document.getElementById("menu-radius-val"),
+        menuRadiusDefault: document.getElementById("menu-radius-default"),
+        tabShadow: document.getElementById("tab-shadow"),
+        tabShadowVal: document.getElementById("tab-shadow-val"),
+        tabDensity: document.getElementById("tab-density"),
+        tabDensityVal: document.getElementById("tab-density-val"),
+        tabGap: document.getElementById("tab-gap"),
+        tabGapVal: document.getElementById("tab-gap-val"),
+        tabGapDefault: document.getElementById("tab-gap-default"),
+        popupEdge: document.getElementById("popup-edge"),
+        popupEdgeVal: document.getElementById("popup-edge-val"),
+        accentThemeDefault: document.getElementById("accent-theme-default"),
+        accentPicker: document.getElementById("accent-picker"),
+        accentHex: document.getElementById("accent-hex"),
+        resetBtn: document.getElementById("reset-btn"),
+        copyCssBtn: document.getElementById("copy-css-btn"),
+        downloadCssBtn: document.getElementById("download-css-btn"),
+        copyLinkBtn: document.getElementById("copy-link-btn"),
+        statusLine: document.getElementById("status-line"),
+        cssOutput: document.getElementById("css-output")
+      };
+
+      const lastNumeric = {
+        tabRadius: 0,
+        urlbarRadius: 0,
+        buttonRadius: 0,
+        menuRadius: 0,
+        tabGap: 2
+      };
+
+      function safeReadStorage() {
+        try {
+          if (!window.localStorage) return null;
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw || raw.length > 2048) return null;
+          return gen.sanitizeSettings(JSON.parse(raw));
+        } catch {
+          return null;
+        }
+      }
+
+      function safeWriteStorage(settings) {
+        try {
+          if (!window.localStorage) return;
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+        } catch {
+          // Storage unavailable (private mode or strict file:// policy); ignore safely.
+        }
+      }
+
+      function safeClearStorage() {
+        try {
+          if (!window.localStorage) return;
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch {
+          // Ignore safely.
+        }
+      }
+
+      function hexToRgb(hex) {
+        return {
+          r: Number.parseInt(hex.slice(1, 3), 16),
+          g: Number.parseInt(hex.slice(3, 5), 16),
+          b: Number.parseInt(hex.slice(5, 7), 16)
+        };
+      }
+
+      function relativeLuminance(rgb) {
+        const toLinear = (c) => {
+          const s = c / 255;
+          return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * toLinear(rgb.r) + 0.7152 * toLinear(rgb.g) + 0.0722 * toLinear(rgb.b);
+      }
+
+      function setStatus(message) {
+        el.statusLine.textContent = message;
+      }
+
+      function matchesPreset(settings, preset) {
+        return (
+          settings.tabRadius === preset.tabRadius &&
+          settings.urlbarRadius === preset.urlbarRadius &&
+          settings.buttonRadius === preset.buttonRadius &&
+          settings.menuRadius === preset.menuRadius &&
+          settings.tabShadow === preset.tabShadow &&
+          settings.tabDensity === preset.tabDensity &&
+          settings.tabGap === preset.tabGap &&
+          settings.accentMode === preset.accentMode &&
+          settings.accentColor === preset.accentColor &&
+          settings.popupEdge === preset.popupEdge
+        );
+      }
+
+      let state = loadInitialState();
+
+      function loadInitialState() {
+        if (window.location.hash && window.location.hash.length > 1) {
+          return gen.decodeSettingsFromFragment(window.location.hash);
+        }
+        const stored = safeReadStorage();
+        if (stored) {
+          return stored;
+        }
+        return gen.sanitizeSettings(gen.DEFAULT_SETTINGS);
+      }
+
+      function syncNumericMemory(s) {
+        if (typeof s.tabRadius === "number") lastNumeric.tabRadius = s.tabRadius;
+        if (typeof s.urlbarRadius === "number") lastNumeric.urlbarRadius = s.urlbarRadius;
+        if (typeof s.buttonRadius === "number") lastNumeric.buttonRadius = s.buttonRadius;
+        if (typeof s.menuRadius === "number") lastNumeric.menuRadius = s.menuRadius;
+        if (typeof s.tabGap === "number") lastNumeric.tabGap = s.tabGap;
+      }
+
+      function renderControls(s) {
+        syncNumericMemory(s);
+
+        const bindRadius = (key, rangeEl, valEl, defaultEl) => {
+          const isDef = s[key] === "default";
+          defaultEl.checked = isDef;
+          rangeEl.disabled = isDef;
+          rangeEl.value = String(isDef ? lastNumeric[key] : s[key]);
+          valEl.textContent = isDef ? "Default" : `${s[key]}px`;
+        };
+
+        bindRadius("tabRadius", el.tabRadius, el.tabRadiusVal, el.tabRadiusDefault);
+        bindRadius("urlbarRadius", el.urlbarRadius, el.urlbarRadiusVal, el.urlbarRadiusDefault);
+        bindRadius("buttonRadius", el.buttonRadius, el.buttonRadiusVal, el.buttonRadiusDefault);
+        bindRadius("menuRadius", el.menuRadius, el.menuRadiusVal, el.menuRadiusDefault);
+
+        el.tabShadow.checked = s.tabShadow;
+        el.tabShadowVal.textContent = s.tabShadow ? "On" : "Off";
+
+        el.tabDensity.value = s.tabDensity;
+        const densityPx = gen.TAB_DENSITY_PX[s.tabDensity];
+        el.tabDensityVal.textContent = densityPx === null ? "Default" : `${densityPx}px`;
+
+        const gapDef = s.tabGap === "default";
+        el.tabGapDefault.checked = gapDef;
+        el.tabGap.disabled = gapDef;
+        el.tabGap.value = String(gapDef ? lastNumeric.tabGap : s.tabGap);
+        el.tabGapVal.textContent = gapDef ? "Default" : `${s.tabGap}px`;
+
+        el.popupEdge.checked = s.popupEdge;
+        el.popupEdgeVal.textContent = s.popupEdge ? "On" : "Off";
+
+        const useThemeAccent = s.accentMode === "theme";
+        el.accentThemeDefault.checked = useThemeAccent;
+        el.accentPicker.disabled = useThemeAccent;
+        el.accentHex.disabled = useThemeAccent;
+        el.accentPicker.value = s.accentColor;
+        el.accentHex.value = s.accentColor;
+
+        for (const btn of el.presetButtons) {
+          const presetName = btn.getAttribute("data-preset");
+          const preset = gen.PRESETS[presetName];
+          btn.setAttribute("aria-pressed", preset && matchesPreset(s, preset) ? "true" : "false");
+        }
+      }
+
+      function renderPreview(s) {
+        const root = document.documentElement.style;
+        const tabR = s.tabRadius === "default" ? NOVA_DEFAULT_PREVIEW_RADIUS.tab : s.tabRadius;
+        const urlR = s.urlbarRadius === "default" ? NOVA_DEFAULT_PREVIEW_RADIUS.urlbar : s.urlbarRadius;
+        const btnR = s.buttonRadius === "default" ? NOVA_DEFAULT_PREVIEW_RADIUS.button : s.buttonRadius;
+        const menuR = s.menuRadius === "default" ? NOVA_DEFAULT_PREVIEW_RADIUS.menu : s.menuRadius;
+        const menuItemR = s.menuRadius === "default" ? 16 : Math.max(0, menuR - 2);
+        const tabH = gen.TAB_DENSITY_PX[s.tabDensity] ?? 32;
+        const tabG = s.tabGap === "default" ? 4 : s.tabGap;
+        const accent = s.accentMode === "custom" ? s.accentColor : gen.THEME_ACCENT;
+        const rgb = hexToRgb(accent);
+        const accentText = relativeLuminance(rgb) > 0.179 ? "#000000" : "#ffffff";
+        const edge = s.popupEdge
+          ? (s.accentMode === "custom" ? gen.derivePopupEdgeColor(accent) : gen.THEME_POPUP_EDGE)
+          : "#000000";
+
+        root.setProperty("--pv-tab-radius", `${tabR}px`);
+        root.setProperty("--pv-urlbar-radius", `${urlR}px`);
+        root.setProperty("--pv-urlbar-inner-radius", `${Math.max(0, urlR - 2)}px`);
+        root.setProperty("--pv-btn-radius", `${btnR}px`);
+        root.setProperty("--pv-menu-radius", `${menuR}px`);
+        root.setProperty("--pv-menu-item-radius", `${menuItemR}px`);
+        root.setProperty("--pv-tab-height", `${tabH}px`);
+        root.setProperty("--pv-tab-gap", `${tabG}px`);
+        root.setProperty(
+          "--pv-tab-shadow",
+          s.tabShadow
+            ? `0 2px 8px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.45)`
+            : "none"
+        );
+        root.setProperty("--pv-accent", accent);
+        root.setProperty("--pv-accent-text", accentText);
+        root.setProperty("--pv-accent-hover", `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.18)`);
+        root.setProperty("--pv-accent-active", `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.24)`);
+        root.setProperty("--pv-popup-edge", edge);
+      }
+
+      function update(nextState, { persist = true, updateHash = false } = {}) {
+        state = gen.sanitizeSettings(nextState);
+        renderControls(state);
+        renderPreview(state);
+        el.cssOutput.value = gen.generateUserChromeCss(state);
+        if (persist) {
+          safeWriteStorage(state);
+        }
+        if (updateHash) {
+          try {
+            const frag = gen.encodeSettingsToFragment(state);
+            window.history.replaceState(null, "", frag);
+          } catch {
+            // Some restricted file:// environments may reject replaceState; ignore.
+          }
+        }
+      }
+
+      for (const btn of el.presetButtons) {
+        btn.addEventListener("click", () => {
+          const name = btn.getAttribute("data-preset");
+          if (name && Object.prototype.hasOwnProperty.call(gen.PRESETS, name)) {
+            update(gen.PRESETS[name], { persist: true, updateHash: true });
+            setStatus(`Applied "${btn.textContent}" preset.`);
+          }
+        });
+      }
+
+      const wireRadius = (key, rangeEl, defaultEl) => {
+        rangeEl.addEventListener("input", () => {
+          update({ ...state, [key]: Number(rangeEl.value) }, { persist: true, updateHash: true });
+        });
+        defaultEl.addEventListener("change", () => {
+          update(
+            { ...state, [key]: defaultEl.checked ? "default" : lastNumeric[key] },
+            { persist: true, updateHash: true }
+          );
+        });
+      };
+
+      wireRadius("tabRadius", el.tabRadius, el.tabRadiusDefault);
+      wireRadius("urlbarRadius", el.urlbarRadius, el.urlbarRadiusDefault);
+      wireRadius("buttonRadius", el.buttonRadius, el.buttonRadiusDefault);
+      wireRadius("menuRadius", el.menuRadius, el.menuRadiusDefault);
+
+      el.tabShadow.addEventListener("change", () => {
+        update({ ...state, tabShadow: el.tabShadow.checked }, { persist: true, updateHash: true });
+      });
+
+      el.tabDensity.addEventListener("change", () => {
+        update({ ...state, tabDensity: el.tabDensity.value }, { persist: true, updateHash: true });
+      });
+
+      el.tabGap.addEventListener("input", () => {
+        update({ ...state, tabGap: Number(el.tabGap.value) }, { persist: true, updateHash: true });
+      });
+
+      el.tabGapDefault.addEventListener("change", () => {
+        update(
+          { ...state, tabGap: el.tabGapDefault.checked ? "default" : lastNumeric.tabGap },
+          { persist: true, updateHash: true }
+        );
+      });
+
+      el.popupEdge.addEventListener("change", () => {
+        update({ ...state, popupEdge: el.popupEdge.checked }, { persist: true, updateHash: true });
+      });
+
+      el.accentThemeDefault.addEventListener("change", () => {
+        update(
+          { ...state, accentMode: el.accentThemeDefault.checked ? "theme" : "custom" },
+          { persist: true, updateHash: true }
+        );
+      });
+
+      el.accentPicker.addEventListener("input", () => {
+        update(
+          { ...state, accentMode: "custom", accentColor: el.accentPicker.value },
+          { persist: true, updateHash: true }
+        );
+      });
+
+      el.accentHex.addEventListener("change", () => {
+        const sanitized = gen.sanitizeSettings({
+          ...state,
+          accentMode: "custom",
+          accentColor: el.accentHex.value
+        });
+        update(sanitized, { persist: true, updateHash: true });
+      });
+
+      el.resetBtn.addEventListener("click", () => {
+        safeClearStorage();
+        update(gen.DEFAULT_SETTINGS, { persist: false, updateHash: false });
+        try {
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        } catch {
+          // Ignore on restricted file:// origins.
+        }
+        setStatus("Reset to default square iCY//VOiD settings.");
+      });
+
+      async function copyText(text, okMessage) {
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            setStatus(okMessage);
+            return;
+          }
+        } catch {
+          // Fall back to textarea selection below.
+        }
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        }
+        document.body.removeChild(helper);
+        setStatus(copied ? okMessage : "Select the CSS box and press Ctrl+C to copy.");
+      }
+
+      el.copyCssBtn.addEventListener("click", () => {
+        copyText(el.cssOutput.value, "Copied userChrome.css to clipboard.");
+      });
+
+      el.downloadCssBtn.addEventListener("click", () => {
+        const blob = new Blob([el.cssOutput.value], { type: "text/css;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "userChrome.css";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus("Downloaded userChrome.css.");
+      });
+
+      el.copyLinkBtn.addEventListener("click", () => {
+        const frag = gen.encodeSettingsToFragment(state);
+        const base = window.location.href.split("#")[0];
+        copyText(`${base}${frag}`, "Copied shareable settings link.");
+      });
+
+      window.addEventListener("hashchange", () => {
+        if (window.location.hash && window.location.hash.length > 1) {
+          const fromHash = gen.decodeSettingsFromFragment(window.location.hash);
+          update(fromHash, { persist: true, updateHash: false });
+          setStatus("Loaded settings from URL fragment.");
+        }
+      });
+
+      update(state, { persist: false, updateHash: false });
+    })();
+  </script>
+</body>
+</html>

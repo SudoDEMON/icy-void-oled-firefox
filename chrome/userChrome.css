@@ -1,0 +1,99 @@
+/* === BEGIN iCY//VOiD (OLED) CHROME CUSTOMIZER === */
+/* Generated for iCY//VOiD (OLED) — Firefox / VOiDFOX 164.0a1 (Nova). */
+/* Scope: Firefox chrome only (does not alter web page content). */
+
+/* Tabs: selected, inactive, hovered, pinned, grouped, vertical, and split-view (0px) */
+#tabbrowser-tabs {
+  --tab-border-radius: 0px !important;
+  --arrowscrollbox-scrollicon-border-radius: 0px !important;
+}
+
+#tabbrowser-tabs .tab-background,
+#tabbrowser-tabs tab-split-view-wrapper,
+#tabbrowser-tabs .tab-group-label,
+#tabbrowser-tabs .tab-group-label-hover-highlight {
+  border-radius: 0px !important;
+  border-end-start-radius: 0px !important;
+}
+
+#tabbrowser-tabs .tab-close-button {
+  border-radius: 0px !important;
+}
+
+/* Tab shadow: off (flat tab surface; preserves selection outline, focus, audio & attention) */
+#tabbrowser-tabs {
+  --tab-box-shadow-selected: none !important;
+}
+
+#tabbrowser-tabs .tab-background:is([selected], [multiselected]) {
+  box-shadow: none !important;
+}
+
+/* Gap between tabs: 2px (horizontal and vertical) */
+#tabbrowser-tabs[orient="horizontal"] {
+  --tab-margin-overflow-clip: 1px !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] {
+  --tab-margin-block: 1px !important;
+}
+
+/* Address bar, URL dropdown, and search bar (0px) */
+#urlbar,
+#searchbar,
+#searchbar-new,
+.urlbar,
+.urlbarView {
+  --urlbar-border-radius: 0px !important;
+  --urlbarview-border-radius: 0px !important;
+  --urlbar-background-border-radius: 0px !important;
+  --urlbar-background-border-top-radius-open: 0px !important;
+  --urlbar-inner-border-radius: 0px !important;
+  --urlbarview-row-border-radius: 0px !important;
+  --urlbarview-rich-search-suggestion-icon-border-radius: 0px !important;
+}
+
+/* Toolbar, bookmark, and window buttons (0px) */
+#nav-bar,
+#PersonalToolbar,
+#TabsToolbar > toolbarbutton,
+#TabsToolbar .toolbarbutton-1,
+#sidebar-main toolbarbutton,
+.titlebar-buttonbox {
+  --toolbarbutton-border-radius: 0px !important;
+  --button-border-radius: 0px !important;
+}
+
+.titlebar-button > .toolbarbutton-icon {
+  border-radius: 0px !important;
+}
+
+/* Context menus, app menu, arrow panels, and bookmark popups (0px) */
+menupopup,
+panel,
+.toolbar-menupopup,
+.toolbar-menupopup menupopup {
+  --popup-border-radius: 0px !important;
+  --panel-border-radius: 0px !important;
+  --panel-list-border-radius: 0px !important;
+  --panel-menuitem-border-radius: 0px !important;
+  --menuitem-border-radius: 0px !important;
+  --autocomplete-row-border-radius: 0px !important;
+}
+
+/* Popup edge: subtle low-luminance border (#0d4f73) */
+menupopup,
+panel,
+.toolbar-menupopup,
+.toolbar-menupopup menupopup {
+  --panel-border-color: #0d4f73 !important;
+}
+
+#urlbar,
+#searchbar,
+#searchbar-new,
+.urlbar {
+  --urlbar-background-border-open: 1px solid #0d4f73 !important;
+}
+
+/* === END iCY//VOiD (OLED) CHROME CUSTOMIZER === */
